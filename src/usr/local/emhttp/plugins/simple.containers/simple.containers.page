@@ -1,0 +1,72 @@
+Menu="Buttons"
+Link="simple-containers"
+---
+<?PHP
+/* simple.containers - a friendlier Add/Update Container page.
+ * Copyright (C) 2026  gcarstoiu
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License version 2, as published
+ * by the Free Software Foundation.
+ *
+ * ---------------------------------------------------------------------------
+ * HOW THIS GETS ON THE PAGE
+ *
+ * Unraid's Add Container and Update Container pages (AddContainer.page,
+ * UpdateContainer.page, both rendering include/CreateDocker.php) have no
+ * place for plugins: sub-pages are only drawn under Type="xmenu" pages.
+ * Every page whose Menu is "Buttons", though, is evaluated in the <head> of
+ * every webGUI page (DefaultPageLayout.php). With Link set, the menu shows an
+ * empty <div class="simple-containers"> instead of a button, so nothing
+ * appears there.
+ *
+ * On those two pages only, this loads the plugin, which draws its own page
+ * and keeps Unraid's form, hidden, as the thing that is saved: on Apply the
+ * plugin writes its values into Unraid's own fields and submits Unraid's own
+ * form, so Unraid's code still writes the template and creates the container.
+ *
+ * Not on the page Apply returns (a POST with contName): that is Unraid's
+ * progress log, not the form.
+ * ---------------------------------------------------------------------------
+ */
+$scPage = $myPage['name'] ?? '';
+$scPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && (isset($_POST['contName']) || isset($_POST['updateContainer']));
+if (($scPage === 'AddContainer' || $scPage === 'UpdateContainer') && !$scPost):
+  $scBase  = '/plugins/simple.containers';
+  $scTheme = $display['theme'] ?? 'black';
+?>
+<link rel="stylesheet" href="<?=autov("$scBase/styles/sc.css", true)?>">
+<style>
+  html.sc-takeover #canvas > form > :not(#sc-root),
+  html.sc-takeover #displaybox .content > div.title { display: none !important; }
+</style>
+<script>
+/* Take the page over before it paints, unless Unraid's page was asked for.
+ * A watchdog hands the page back if the plugin has not drawn in 8 seconds,
+ * so a broken release can never leave the page empty. */
+(function () {
+  var html = document.documentElement;
+  try { if (localStorage.getItem('simple.containers:classic') === 'true') return; } catch (e) {}
+  html.classList.add('sc-takeover');
+  window.setTimeout(function () {
+    var root = document.getElementById('sc-root');
+    if (!root || !root.firstChild) {
+      html.classList.remove('sc-takeover');
+      if (window.console) console.warn('simple.containers did not draw; showing Unraid\'s page');
+    }
+  }, 8000);
+})();
+window.SimpleContainers = {
+  config: {
+    base:  <?=json_encode($scBase)?>,
+    theme: <?=json_encode($scTheme)?>,
+    page:  <?=json_encode($scPage)?>,
+    icons: '/state/plugins/dynamix.docker.manager/images/'
+  }
+};
+</script>
+<script defer src="<?=autov("$scBase/javascript/sc-util.js", true)?>"></script>
+<script defer src="<?=autov("$scBase/javascript/sc-model.js", true)?>"></script>
+<script defer src="<?=autov("$scBase/javascript/sc-dialogs.js", true)?>"></script>
+<script defer src="<?=autov("$scBase/javascript/sc-page.js", true)?>"></script>
+<?PHP endif; ?>

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>mosquitto</Name>
+  <Repository>eclipse-mosquitto</Repository>
+  <Network>bridge</Network>
+  <Registry></Registry>
+  <MyIP></MyIP>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support></Support>
+  <Project></Project>
+  <ReadMe></ReadMe>
+  <Overview>An open source MQTT broker.</Overview>
+  <Category>HomeAutomation:</Category>
+  <WebUI></WebUI>
+  <TemplateURL></TemplateURL>
+  <Icon></Icon>
+  <ExtraParams></ExtraParams>
+  <PostArgs></PostArgs>
+  <CPUset></CPUset>
+  <DonateText></DonateText>
+  <DonateLink></DonateLink>
+  <Requires></Requires>
+  <Config Name="Config" Target="/mosquitto/config" Default="/mnt/user/appdata/mosquitto" Mode="rw" Description="" Type="Path" Display="always" Required="false" Mask="false">/mnt/user/appdata/mosquitto</Config>
+  <Config Name="MQTT" Target="1883" Default="1883" Mode="tcp" Description="" Type="Port" Display="always" Required="false" Mask="false">1883</Config>
+  <Config Name="Password" Target="MQTT_PASSWORD" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true">s3cret</Config>
+</Container>

@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>home-assistant</Name>
+  <Repository>lscr.io/linuxserver/homeassistant</Repository>
+  <Network>br0</Network>
+  <Registry>https://hub.docker.com/r/linuxserver/homeassistant</Registry>
+  <MyIP>10.0.0.40</MyIP>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/linuxserver/docker-homeassistant/issues</Support>
+  <Project>https://www.home-assistant.io/</Project>
+  <ReadMe>https://docs.linuxserver.io/images/docker-homeassistant/</ReadMe>
+  <Overview>Open-source home automation that puts local control and privacy first. It runs your automations, dashboards and integrations from your own server, with no cloud account needed.</Overview>
+  <Category>HomeAutomation:</Category>
+  <WebUI>http://[IP]:[PORT:8123]/</WebUI>
+  <TemplateURL></TemplateURL>
+  <Icon></Icon>
+  <ExtraParams>--hostname=homeassistant --cap-add=NET_ADMIN</ExtraParams>
+  <PostArgs></PostArgs>
+  <CPUset>2,3,10,11</CPUset>
+  <DonateText></DonateText>
+  <DonateLink></DonateLink>
+  <Requires></Requires>
+  <Config Name="Appdata" Target="/config" Default="/mnt/user/appdata/homeassistant" Mode="rw" Description="Where Home Assistant keeps its configuration." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/homeassistant</Config>
+  <Config Name="Web interface" Target="8123" Default="8123" Mode="tcp" Description="" Type="Port" Display="always" Required="false" Mask="false">8123</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="The user the app runs as." Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="The group it runs as." Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+  <Config Name="UMASK" Target="UMASK" Default="022" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">022</Config>
+  <Config Name="Zigbee stick" Target="/dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus-if00-port0" Default="" Mode="" Description="The Zigbee coordinator, for the ZHA integration. Use its /dev/serial/by-id/ path rather than /dev/ttyUSB0: that name can change when USB devices are plugged in a different order, and the integration then loses the stick. Only one container can use the stick at a time." Type="Device" Display="always" Required="false" Mask="false">/dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus-if00-port0</Config>
+  <Config Name="Folder" Target="simple.folders" Default="" Mode="" Description="Simple Folders puts the container in this folder." Type="Label" Display="always" Required="false" Mask="false">Smart home</Config>
+</Container>

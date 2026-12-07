@@ -1,0 +1,14 @@
+# Unraid webGUI files the harness downloads (harness/fetch-unraid.sh)
+harness/.unraid/
+
+# Harness runtime state and test artefacts
+harness/state/
+harness/test/node_modules/
+harness/test/shots/
+
+# Build output
+archive/*.tmp
+
+# Editor noise
+*.swp
+.DS_Store

@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>jellyfin</Name>
+  <Repository>lscr.io/linuxserver/jellyfin</Repository>
+  <Network>bridge</Network>
+  <Registry></Registry>
+  <MyIP></MyIP>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support></Support>
+  <Project></Project>
+  <ReadMe></ReadMe>
+  <Overview>The free software media system.</Overview>
+  <Category>MediaServer:Video</Category>
+  <WebUI>http://[IP]:[PORT:8096]/</WebUI>
+  <TemplateURL></TemplateURL>
+  <Icon></Icon>
+  <ExtraParams></ExtraParams>
+  <PostArgs></PostArgs>
+  <CPUset></CPUset>
+  <DonateText></DonateText>
+  <DonateLink></DonateLink>
+  <Requires></Requires>
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/jellyfin" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/jellyfin</Config>
+  <Config Name="Films" Target="/data/movies" Default="" Mode="ro" Description="Your film library." Type="Path" Display="always" Required="false" Mask="false">/mnt/user/media/movies</Config>
+  <Config Name="Web interface" Target="8096" Default="8096" Mode="tcp" Description="HTTP web interface." Type="Port" Display="always" Required="false" Mask="false">8096</Config>
+  <Config Name="Discovery" Target="7359" Default="7359" Mode="udp" Description="Lets clients on the network find the server." Type="Port" Display="advanced" Required="false" Mask="false">7359</Config>
+  <Config Name="Graphics" Target="/dev/dri" Default="" Mode="" Description="For hardware transcoding." Type="Device" Display="always" Required="false" Mask="false">/dev/dri</Config>
+  <Config Name="Hardware acceleration" Target="HW_ACCEL" Default="none|vaapi|qsv|nvenc" Mode="" Description="Which video engine transcodes." Type="Variable" Display="always" Required="false" Mask="false">vaapi</Config>
+  <Config Name="Published URL" Target="JELLYFIN_PublishedServerUrl" Default="" Mode="" Description="The address clients should use, if not the default." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+</Container>

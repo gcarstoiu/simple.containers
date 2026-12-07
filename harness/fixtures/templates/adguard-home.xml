@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>adguard-home</Name>
+  <Repository>adguard/adguardhome</Repository>
+  <Network>br0</Network>
+  <Registry></Registry>
+  <MyIP></MyIP>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support></Support>
+  <Project></Project>
+  <ReadMe></ReadMe>
+  <Overview>Network-wide ads and trackers blocking DNS server.</Overview>
+  <Category>Network:DNS</Category>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <TemplateURL></TemplateURL>
+  <Icon></Icon>
+  <ExtraParams></ExtraParams>
+  <PostArgs></PostArgs>
+  <CPUset></CPUset>
+  <DonateText></DonateText>
+  <DonateLink></DonateLink>
+  <Requires></Requires>
+  <Config Name="Work" Target="/opt/adguardhome/work" Default="/mnt/user/appdata/adguard/work" Mode="rw" Description="" Type="Path" Display="always" Required="false" Mask="false">/mnt/user/appdata/adguard/work</Config>
+  <Config Name="Config" Target="/opt/adguardhome/conf" Default="/mnt/user/appdata/adguard/conf" Mode="rw" Description="" Type="Path" Display="always" Required="false" Mask="false">/mnt/user/appdata/adguard/conf</Config>
+  <Config Name="DNS" Target="53" Default="53" Mode="udp" Description="" Type="Port" Display="always" Required="false" Mask="false">53</Config>
+  <Config Name="Setup" Target="3000" Default="3000" Mode="tcp" Description="" Type="Port" Display="always" Required="false" Mask="false">3000</Config>
+</Container>

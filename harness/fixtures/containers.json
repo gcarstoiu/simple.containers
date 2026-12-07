@@ -1,0 +1,83 @@
+[
+ {
+  "Name": "home-assistant",
+  "NetworkMode": "br0",
+  "IP": "10.0.0.40",
+  "Ports": [
+   {
+    "IP": "10.0.0.40",
+    "PrivatePort": 8123,
+    "Type": "tcp"
+   }
+  ]
+ },
+ {
+  "Name": "mosquitto",
+  "NetworkMode": "bridge",
+  "IP": "172.17.0.2",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 1883,
+    "PublicPort": 1883,
+    "Type": "tcp",
+    "NAT": true
+   }
+  ]
+ },
+ {
+  "Name": "jellyfin",
+  "NetworkMode": "bridge",
+  "IP": "172.17.0.3",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 8096,
+    "PublicPort": 8096,
+    "Type": "tcp",
+    "NAT": true
+   }
+  ]
+ },
+ {
+  "Name": "nginx-proxy",
+  "NetworkMode": "proxynet",
+  "IP": "172.18.0.2",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 80,
+    "PublicPort": 80,
+    "Type": "tcp",
+    "NAT": true
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 443,
+    "PublicPort": 443,
+    "Type": "tcp",
+    "NAT": true
+   }
+  ]
+ },
+ {
+  "Name": "gluetun",
+  "NetworkMode": "bridge",
+  "IP": "172.17.0.4",
+  "Ports": [
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 8000,
+    "PublicPort": 8000,
+    "Type": "tcp",
+    "NAT": true
+   }
+  ]
+ },
+ {
+  "Name": "qbittorrent",
+  "NetworkMode": "container:gluetun",
+  "IP": "",
+  "Ports": []
+ }
+]
