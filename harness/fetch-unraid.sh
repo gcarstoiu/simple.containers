@@ -36,6 +36,7 @@ FILES=(
   plugins/dynamix/include/MarkdownExtra.inc.php
   plugins/dynamix/include/MarkdownInterface.php
   plugins/dynamix/include/DefaultPageLayout/evalContent.php
+  plugins/dynamix/include/DefaultPageLayout/BodyInlineJS.php
   plugins/dynamix/javascript/dynamix.js
   plugins/dynamix/javascript/translate.en_US.js
   plugins/dynamix/javascript/jquery.switchbutton.js
