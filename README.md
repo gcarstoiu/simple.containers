@@ -22,7 +22,7 @@ A friendlier **Add Container** and **Update Container** page for Unraid, in
 
 ![The capabilities list open, each capability with a line on what it allows](docs/screenshot-capabilities.png)
 
-![The page on a phone, with the section index in a row at the top](docs/screenshot-phone.png)
+<img src="docs/screenshot-phone.png" width="300" alt="The page on a phone, with the section index in a row at the top">
 
 ## Install
 
