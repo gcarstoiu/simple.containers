@@ -64,6 +64,9 @@ downloaded per release) with only Docker stubbed, and runs the plugin on it.
 The tests check, among the rest, that Apply with no changes saves the same
 template XML and docker command as Unraid's own page.
 
+The Community Applications entry is `templates/simple.containers.xml` in the
+[Simple Folders](https://github.com/gcarstoiu/simple.folders) repository.
+
 ## License
 
 GPL-2.0, as Unraid's webGUI.
