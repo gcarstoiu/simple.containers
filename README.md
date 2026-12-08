@@ -3,8 +3,8 @@
 A friendlier **Add Container** and **Update Container** page for Unraid, in
 [Simple Folders](https://github.com/gcarstoiu/simple.folders)' style.
 
-- The settings in sections, with an index to jump between them (a row of
-  buttons on a phone).
+- The settings in sections, one at a time, picked from an index that stays
+  in view (a row at the top on a phone).
 - Each path, port, variable, device and label in a row of its own, with a
   dialog to add or edit it: a folder browser for paths, a list of the
   server's devices, TCP or UDP, a hidden value for passwords.
@@ -13,7 +13,8 @@ A friendlier **Add Container** and **Update Container** page for Unraid, in
 - CPU pinning by core, both threads side by side.
 - Network types that say what they mean; a port another container already
   takes is flagged as you type it.
-- Template text shown as text, long descriptions folded away.
+- The template's overview and requirements in sections of their own, long
+  descriptions folded away.
 - Basic and Advanced views as on Unraid's page, Advanced first.
 - Light and dark themes, and a phone layout.
 

@@ -106,6 +106,8 @@
 
   D.popover = function (anchor, content, o) {
     o = o || {};
+    /* Tapping the control that opened a list closes it again. */
+    if (openPop && openPop.anchor === anchor) { var was = openPop; was.close(); anchor.focus(); return was; }
     if (openPop) openPop.close();
     var host = layer(), closed = false;
     var pop = el('div.sc-pop', { role: o.role || 'dialog', 'aria-label': o.label || null }, content);
@@ -159,7 +161,7 @@
       if (openPop && openPop.node === pop) openPop = null;
       if (o.onClose) o.onClose();
     }
-    openPop = { close: close, node: pop, place: place };
+    openPop = { close: close, node: pop, place: place, anchor: anchor };
     var f = o.focus ? (typeof o.focus === 'function' ? o.focus(pop) : o.focus) : pop.querySelector('input, [data-sc-opt].is-on, [data-sc-opt]');
     if (f) window.setTimeout(function () { f.focus(); }, 0);
     return openPop;
