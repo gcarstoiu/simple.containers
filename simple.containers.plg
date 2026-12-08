@@ -6,8 +6,8 @@
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY cfgdir    "/boot/config/plugins/&name;">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
-<!ENTITY version   "2026.12.08">
-<!ENTITY md5       "4bf38355706743ada3bf160b86cf28e2">
+<!ENTITY version   "2026.12.08a">
+<!ENTITY md5       "b0dc824717920862e13d7033c64dce69">
 ]>
 
 <PLUGIN name="&name;"
@@ -19,6 +19,13 @@
         support="https://github.com/&github;/issues">
 
 <CHANGES>
+###2026.12.08a
+- The section index works as tabs: one section at a time, and a red dot on
+  a section with a field to fix.
+- Overview and Requirements are sections of their own.
+- The index and the Apply bar stay in view while scrolling.
+- Tapping a list's button again closes the list.
+
 ###2026.12.08
 - Fix: the section links raised Unraid's "External Link" warning instead
   of moving to the section.
