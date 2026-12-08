@@ -15,6 +15,12 @@
   <License>GPL-2.0</License>
 
   <Icon>https://raw.githubusercontent.com/gcarstoiu/simple.containers/main/src/usr/local/emhttp/plugins/simple.containers/images/icon.png</Icon>
+  <Screenshot>https://raw.githubusercontent.com/gcarstoiu/simple.containers/main/docs/screenshot-container.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/gcarstoiu/simple.containers/main/docs/screenshot-ports.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/gcarstoiu/simple.containers/main/docs/screenshot-folder.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/gcarstoiu/simple.containers/main/docs/screenshot-capabilities.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/gcarstoiu/simple.containers/main/docs/screenshot-cpu.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/gcarstoiu/simple.containers/main/docs/screenshot-phone.png</Screenshot>
 
   <Category>Tools:Utilities</Category>
   <MinVer>7.2.0</MinVer>
@@ -24,9 +30,9 @@
   <Overview>
     A friendlier Add Container and Update Container page.
 
-    The page is redrawn in Simple Folders' style: its settings in sections with an index to jump between them, each path, port, variable, device and label in a row of its own, and a dialog to add or edit one. Paths are chosen in a folder browser and devices from a list of the server's own. Template text is shown as text rather than in coloured boxes, and long descriptions fold away.
+    The page is redrawn in Simple Folders' style. Its settings are in sections, one at a time, picked from an index that stays in view: at the side on a desktop, along the top on a phone. Each path, port, variable, device and label has a row of its own and a dialog to add or edit it. Paths are chosen in a folder browser and devices from a list of the server's own. The template's overview and requirements have sections of their own, and long descriptions fold away.
 
-    Capabilities are picked from a list that says what each one allows, instead of typed as --cap-add. CPU pinning shows each core with its two threads. Network types say what they mean, and a port already taken by another container is flagged as you type it.
+    Capabilities are picked from a list that says what each one allows, instead of typed as --cap-add. CPU pinning shows each core with its two threads. Network types say what they mean, and a port already taken by another container is flagged as you type it. A section with a field to fix is marked in the index, and Apply opens it.
 
     A Basic and an Advanced view, as on Unraid's page, with Advanced first. Light and dark themes, and a layout for phones.
 
@@ -34,6 +40,13 @@
   </Overview>
 
   <Changes>
+### 2026.12.08a
+- One section at a time, from an index that stays in view; Overview and Requirements as sections.
+- A red dot on a section with a field to fix. Tapping a list's button again closes it.
+
+### 2026.12.08
+- Fix: the section links raised Unraid's "External Link" warning.
+
 ### 2026.12.07
 - First version.
   </Changes>

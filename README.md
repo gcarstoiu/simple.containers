@@ -3,6 +3,8 @@
 A friendlier **Add Container** and **Update Container** page for Unraid, in
 [Simple Folders](https://github.com/gcarstoiu/simple.folders)' style.
 
+![The Container section of a container's page, with the section index at the side and the Apply bar below](docs/screenshot-container.png)
+
 - The settings in sections, one at a time, picked from an index that stays
   in view (a row at the top on a phone).
 - Each path, port, variable, device and label in a row of its own, with a
@@ -17,6 +19,20 @@ A friendlier **Add Container** and **Update Container** page for Unraid, in
   descriptions folded away.
 - Basic and Advanced views as on Unraid's page, Advanced first.
 - Light and dark themes, and a phone layout.
+
+![The capabilities list open, each capability with a line on what it allows](docs/screenshot-capabilities.png)
+
+<img src="docs/screenshot-phone.png" width="300" alt="The page on a phone, with the section index in a row at the top">
+
+## Install
+
+Plugins → Install Plugin, and paste:
+
+```
+https://raw.githubusercontent.com/gcarstoiu/simple.containers/main/simple.containers.plg
+```
+
+Then open a container's Edit page, or Add Container, on the Docker tab.
 
 ## How it works
 
