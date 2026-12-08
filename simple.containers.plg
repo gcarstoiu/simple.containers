@@ -6,8 +6,8 @@
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY cfgdir    "/boot/config/plugins/&name;">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
-<!ENTITY version   "2026.12.07">
-<!ENTITY md5       "a1e683e7b233721df135e211226a458c">
+<!ENTITY version   "2026.12.08">
+<!ENTITY md5       "4bf38355706743ada3bf160b86cf28e2">
 ]>
 
 <PLUGIN name="&name;"
@@ -19,6 +19,10 @@
         support="https://github.com/&github;/issues">
 
 <CHANGES>
+###2026.12.08
+- Fix: the section links raised Unraid's "External Link" warning instead
+  of moving to the section.
+
 ###2026.12.07
 - First version: Unraid's Add Container and Update Container page redrawn
   in Simple Folders' style. Sections with an index, dialogs for paths,
