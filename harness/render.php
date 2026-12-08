@@ -108,6 +108,9 @@ foreach ($buttonPages as $button) {
 ?>
 </head>
 <body>
+<?php /* Unraid's menu bar (DefaultPageLayout/Navigation/Main.php) with the
+ * classes its stylesheet styles: on wide screens it sticks to the top. */ ?>
+<div id="menu"><div class="nav-tile"><?php foreach (['Main', 'Shares', 'Users', 'Settings', 'Plugins', 'Docker', 'VMs', 'Apps', 'Tools'] as $n): ?><div class="nav-item<?=$n == 'Docker' ? ' active' : ''?>"><a href="/<?=$n?>"><?=$n?></a></div><?php endforeach; ?></div><div class="nav-tile right"></div></div>
 <div id="displaybox">
 <div class="content">
 <div class="title"><span class="left"><?=$myPage['Title']?></span><span class="right inline-flex flex-row items-center gap-1"></span></div>

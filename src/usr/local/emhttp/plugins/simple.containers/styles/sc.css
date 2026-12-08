@@ -22,6 +22,7 @@
   --shadow: 0 24px 64px rgba(0, 0, 0, .5);
   --mono: ui-monospace, "SFMono-Regular", "Bitstream Vera Sans Mono", Menlo, Consolas, monospace;
   --foot-gap: 0px;
+  --top-gap: 0px;
   color: var(--text); font-size: 14px; line-height: 20px; text-align: left;
   -webkit-font-smoothing: antialiased;
 }
@@ -80,14 +81,16 @@ html.sc-modal-open { overflow: hidden; }
 /* ---- body: index and sections ---- */
 .sc-root .sc-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
 .sc-root .sc-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.sc-root .sc-index { position: sticky; top: 12px; flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; z-index: 3; }
+.sc-root .sc-index { position: sticky; top: calc(var(--top-gap) + 12px); flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; z-index: 3; }
 .sc-root .sc-index-link { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border-radius: 8px; font-size: 14px; color: var(--text-2) !important; text-decoration: none !important; }
 .sc-root .sc-index-link:hover { background: var(--bg-hover-menu); color: var(--text) !important; }
 .sc-root .sc-index-link.is-on { background: var(--accent-soft-bg); color: var(--accent-soft-fg) !important; font-weight: 500; }
 .sc-root .sc-index-n { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
 .sc-root .sc-index-link.is-on .sc-index-n { color: var(--accent-chip); }
+.sc-root .sc-index-bad { display: none; flex: none; width: 7px; height: 7px; margin-left: -4px; border-radius: 50%; background: var(--danger-fg); }
+.sc-root .sc-index-link.has-bad .sc-index-bad { display: inline-block; }
 
-.sc-root .sc-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; scroll-margin-top: 16px; }
+.sc-root .sc-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; }
 .sc-root .sc-card-head { display: flex; align-items: center; gap: 16px; padding: 16px 20px; }
 .sc-root .sc-card-title { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--text); }
 .sc-root .sc-card-sub { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--text-muted); }
@@ -152,11 +155,12 @@ select.sc-input { appearance: none; -webkit-appearance: none; padding-right: 34p
 .sc-root .sc-switch-state { font-size: 14px; color: var(--text-2); }
 
 /* template text */
-.sc-root .sc-prose-box { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 8px; background: var(--bg-well); border: 1px solid var(--border-card); }
 .sc-root .sc-prose { font-size: 14px; line-height: 22px; color: var(--text-2); overflow-wrap: anywhere; }
 .sc-root .sc-prose p + p, .sc-root .sc-prose ul, .sc-root .sc-prose ol { margin: 6px 0 0; }
 .sc-root .sc-prose ul, .sc-root .sc-prose ol { padding-left: 20px; }
-.sc-root .sc-prose.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sc-root .sc-prose.is-empty { color: var(--text-dim); }
+.sc-root .sc-prose-sec { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; border-top: 1px solid var(--border-row); }
+.sc-root .sc-prose-sec .sc-prose { font-size: 14px; line-height: 23px; max-width: 72ch; }
 .sc-root .sc-prose-tools { display: flex; align-items: center; gap: 16px; }
 
 .sc-root .sc-preview { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 8px; overflow: hidden; background: var(--bg-well); border: 1px solid var(--border-card); color: var(--text-dim); }
@@ -307,10 +311,11 @@ select.sc-input { appearance: none; -webkit-appearance: none; padding-right: 34p
   .sc-root .sc-head-tools .sc-seg { width: 100%; }
   .sc-root .sc-seg-btn { flex: 1 1 0; height: 36px; }
   .sc-root .sc-body { gap: 12px; }
-  .sc-root .sc-index { position: sticky; top: 0; flex-direction: row; max-width: none; flex-basis: 100%; overflow-x: auto; padding: 6px; border-radius: 10px; }
+  .sc-root .sc-index { position: sticky; top: var(--top-gap); flex-direction: row; max-width: none; flex-basis: 100%; overflow-x: auto; padding: 6px; border-radius: 10px; }
   .sc-root .sc-index-link { flex: none; min-height: 34px; }
   .sc-root .sc-card-head { padding: 14px 16px; }
   .sc-root .sc-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; }
+  .sc-root .sc-prose-sec { padding: 14px 16px 16px; }
   .sc-root .sc-label { padding-top: 0; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; }
   .sc-root .sc-input { height: 44px; font-size: 16px; }
   .sc-root .sc-input.is-mono { font-size: 14px; }

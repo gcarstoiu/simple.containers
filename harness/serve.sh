@@ -22,6 +22,8 @@ TAG="${UNRAID_TAG:-7.3.2}"
 PHP_IMAGE="${PHP_IMAGE:-php:8.3-cli-alpine}"
 
 [ -d "$HARNESS/.unraid/$TAG" ] || "$HARNESS/fetch-unraid.sh" "$TAG"
+# Copied on every start, so changes to the stub take effect without a fetch.
+cp "$HARNESS/stubs/DockerClient.php" "$HARNESS/.unraid/$TAG/emhttp/plugins/dynamix.docker.manager/include/DockerClient.php"
 mkdir -p "$HARNESS/state"
 
 echo "simple.containers harness"

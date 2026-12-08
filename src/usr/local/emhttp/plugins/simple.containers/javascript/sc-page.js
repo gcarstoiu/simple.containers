@@ -17,6 +17,9 @@
 
   var SECTIONS = [
     { key: 'container', title: 'Container', sub: 'What runs, and how it shows on the Docker page.' },
+    { key: 'overview', title: 'Overview', sub: 'What the app does, from its template.' },
+    { key: 'requires', title: 'Requirements', sub: 'What the app needs before it runs, from its template.',
+      when: function () { return model.authoring || !!String(model.requires || '').trim(); } },
     { key: 'network', title: 'Network', sub: 'How the container reaches your LAN.' },
     { key: 'paths', title: 'Paths', sub: 'Folders on the server the container can see.', type: 'Path', noun: 'path', many: 'paths' },
     { key: 'ports', title: 'Ports', sub: 'How other devices reach the container.', type: 'Port', noun: 'port', many: 'ports' },
@@ -26,8 +29,9 @@
     { key: 'resources', title: 'Resources and security', sub: 'What the container may use, and what it is allowed to do.' }
   ];
   function section(key) { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].key === key || SECTIONS[i].type === key) return SECTIONS[i]; return null; }
+  function shown() { return SECTIONS.filter(function (s) { return !s.when || s.when(); }); }
 
-  var model, initial, root, cards = {}, links = {}, view, tsBox = null, tsCheck = null, submitting = false;
+  var model, initial, root, cards = {}, links = {}, view, current = 'container', tsBox = null, tsCheck = null, submitting = false;
   var titleNode, noteNode, errors = {};
 
   /* ---- boot ------------------------------------------------------------- */
@@ -42,6 +46,7 @@
       model = M.read();
       root = el('div.sc-root.unapi', { id: 'sc-root', 'data-theme': SC.config.theme });
       form.insertBefore(root, form.firstChild);
+      unclip(root);
       adoptTailscale(form);
       initial = M.snapshot(model);
       hideUnraidViewSwitch();
@@ -53,8 +58,8 @@
       window.addEventListener('beforeunload', function (e) {
         if (!submitting && dirty()) { e.preventDefault(); e.returnValue = ''; return ''; }
       });
-      fitFooter();
-      window.addEventListener('resize', fitFooter);
+      fitBars();
+      window.addEventListener('resize', fitBars);
     } catch (err) {
       if (root) root.remove();
       html.classList.remove('sc-takeover');
@@ -79,10 +84,36 @@
     });
   }
 
-  function fitFooter() {
-    var f = document.getElementById('footer');
-    var gap = f && getComputedStyle(f).position === 'fixed' ? f.offsetHeight : 0;
-    root.style.setProperty('--foot-gap', gap + 'px');
+  /* Unraid's .content scrolls sideways (overflow-x: auto), which makes it the
+   * box the index and the Apply bar stick to, so they never stick. On this
+   * page alone, wrappers that scroll are made to clip instead. */
+  function unclip(node) {
+    for (var n = node.parentElement; n && n !== document.body; n = n.parentElement) {
+      var cs = getComputedStyle(n);
+      if (/auto|scroll|hidden/.test(cs.overflowX)) n.style.setProperty('overflow-x', 'clip', 'important');
+      if (/auto|scroll/.test(cs.overflowY)) n.style.setProperty('overflow-y', 'visible', 'important');
+      else if (cs.overflowY === 'hidden') n.style.setProperty('overflow-y', 'clip', 'important');
+    }
+  }
+
+  /* Room for Unraid's own bars: the menu that sticks to the top on wide
+   * screens (not the sidebar of the side-menu themes) and the fixed footer. */
+  function fitBars() {
+    var f = document.getElementById('footer'), m = document.getElementById('menu');
+    var foot = f && getComputedStyle(f).position === 'fixed' ? f.offsetHeight : 0;
+    var top = 0;
+    if (m) {
+      var cs = getComputedStyle(m), r = m.getBoundingClientRect();
+      if (/sticky|fixed/.test(cs.position) && r.width > window.innerWidth / 2) top = r.height;
+    }
+    root.style.setProperty('--foot-gap', foot + 'px');
+    root.style.setProperty('--top-gap', Math.round(top) + 'px');
+    /* What the browser scrolls to (a section, a field getting focus) lands
+     * clear of the bars that stay on screen: menu, index row, Apply bar. */
+    var idx = root.querySelector('.sc-index'), bar = root.querySelector('.sc-foot');
+    var row = idx && getComputedStyle(idx).flexDirection === 'row' ? idx.offsetHeight : 0;
+    document.documentElement.style.scrollPaddingTop = Math.round(top + row + 12) + 'px';
+    document.documentElement.style.scrollPaddingBottom = Math.round(foot + (bar ? bar.offsetHeight : 0) + 12) + 'px';
   }
 
   /* Unraid's Tailscale rows are many and depend on what its server side
@@ -109,18 +140,19 @@
   function render() {
     U.clear(root);
     cards = {}; links = {};
+    var list = shown();
+    if (!list.some(function (s) { return s.key === current; })) current = 'container';
     var main = el('div.sc-main');
-    SECTIONS.forEach(function (s) { cards[s.key] = card(s); main.appendChild(cards[s.key]); });
+    list.forEach(function (s) { cards[s.key] = card(s); main.appendChild(cards[s.key]); });
     root.appendChild(el('div.sc-wrap', null, head(), el('div.sc-body', null, index(), main)));
     root.appendChild(foot());
-    spy();
+    setActive(current);
     changed();
   }
 
   function refresh(key) {
     var s = section(key);
     var old = cards[s.key], fresh = card(s);
-    if (observer) observer.unobserve(old);
     old.parentNode.replaceChild(fresh, old);
     cards[s.key] = fresh;
     counts();
@@ -164,20 +196,55 @@
     window.scrollTo(0, y);
   }
 
+  /* The index is a list of tabs: the page shows one section at a time. */
   function index() {
-    var nav = el('nav.sc-index', { 'aria-label': 'Sections' });
-    SECTIONS.forEach(function (s) {
+    var nav = el('nav.sc-index', { 'aria-label': 'Sections', role: 'tablist' });
+    shown().forEach(function (s) {
       // localURL: Unraid's click handler warns about any link not starting with
       // "/" as a third-party site unless it carries this class.
-      links[s.key] = el('a.sc-index-link.localURL', { href: '#sc-' + s.key, onclick: function (e) {
-        e.preventDefault();
-        cards[s.key].scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setActive(s.key);
-      } }, s.key === 'resources' ? 'Resources' : s.title, s.type ? el('span.sc-index-n') : null);
+      links[s.key] = el('a.sc-index-link.localURL', { href: '#sc-' + s.key, id: 'sc-tab-' + s.key, role: 'tab', 'aria-controls': 'sc-' + s.key,
+        onclick: function (e) { e.preventDefault(); show(s.key); },
+        onkeydown: function (e) { tabKeys(e, s.key); } },
+        el('span.sc-index-name', null, s.key === 'resources' ? 'Resources' : s.title),
+        el('span.sc-index-bad', { 'aria-hidden': 'true' }), el('span.sc-vh'),
+        s.type ? el('span.sc-index-n') : null);
       nav.appendChild(links[s.key]);
     });
     window.setTimeout(counts, 0);
     return nav;
+  }
+
+  function show(key) {
+    if (!cards[key]) return;
+    current = key;
+    Object.keys(cards).forEach(function (k) { cards[k].hidden = k !== key; });
+    setActive(key);
+    /* Scrolled down past the section's top: bring it back under the bars. */
+    var pad = parseFloat(document.documentElement.style.scrollPaddingTop) || 0;
+    if (cards[key].getBoundingClientRect().top < pad) cards[key].scrollIntoView({ block: 'start' });
+  }
+
+  function tabKeys(e, key) {
+    var keys = Object.keys(links), i = keys.indexOf(key), next = null;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = keys[(i + 1) % keys.length];
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = keys[(i - 1 + keys.length) % keys.length];
+    else if (e.key === 'Home') next = keys[0];
+    else if (e.key === 'End') next = keys[keys.length - 1];
+    else if (e.key === ' ') next = key;
+    if (!next) return;
+    e.preventDefault();
+    show(next);
+    links[next].focus();
+  }
+
+  /* A section with a field to fix is marked in the index. */
+  function markBad() {
+    Object.keys(cards).forEach(function (k) {
+      if (!links[k]) return;
+      var bad = !!cards[k].querySelector('.sc-error:not([hidden])');
+      links[k].classList.toggle('has-bad', bad);
+      links[k].querySelector('.sc-vh').textContent = bad ? ', needs fixing' : '';
+    });
   }
 
   function counts() {
@@ -189,28 +256,28 @@
   }
 
   function setActive(key) {
-    Object.keys(links).forEach(function (k) { links[k].classList.toggle('is-on', k === key); });
-  }
-
-  var observer = null;
-  function spy() {
-    if (observer) observer.disconnect();
-    if (!window.IntersectionObserver) return;
-    observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) setActive(e.target.id.slice(3)); });
-    }, { rootMargin: '-15% 0px -75% 0px' });
-    Object.keys(cards).forEach(function (k) { observer.observe(cards[k]); });
-    setActive('container');
+    Object.keys(links).forEach(function (k) {
+      var on = k === key;
+      links[k].classList.toggle('is-on', on);
+      links[k].setAttribute('aria-selected', on ? 'true' : 'false');
+      links[k].tabIndex = on ? 0 : -1;
+    });
+    /* On a phone the index is a row that scrolls sideways: keep the current
+     * section's link in it. Only the row moves, never the page. */
+    var a = links[key], nav = a && a.parentNode;
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    var left = a.offsetLeft - nav.offsetLeft, right = left + a.offsetWidth;
+    if (left < nav.scrollLeft + 8) nav.scrollLeft = Math.max(0, left - 8);
+    else if (right > nav.scrollLeft + nav.clientWidth - 8) nav.scrollLeft = right - nav.clientWidth + 8;
   }
 
   function card(s) {
-    var c = el('section.sc-card', { id: 'sc-' + s.key, 'aria-labelledby': 'sc-h-' + s.key },
+    var c = el('section.sc-card', { id: 'sc-' + s.key, role: 'tabpanel', 'aria-labelledby': 'sc-h-' + s.key, hidden: s.key !== current },
       el('div.sc-card-head', null,
         el('div', null, el('h2.sc-card-title', { id: 'sc-h-' + s.key }, s.title), el('p.sc-card-sub', null, s.sub)),
         s.type ? el('button.sc-btn', { type: 'button', onclick: function () { addItem(s.type); } }, U.icon('plus', 'sc-ico-sm'), 'Add ' + s.noun) : null));
     var rows = s.type ? itemRows(s) : BUILD[s.key]();
     rows.forEach(function (r) { if (r) c.appendChild(r); });
-    if (observer) observer.observe(c);
     return c;
   }
 
@@ -270,14 +337,15 @@
       U.icon('chevron', 'sc-chev'));
   }
 
-  function proseRow(key, label, empty) {
-    var editing = false, open = false;
-    var box = el('div.sc-prose-box');
+  /* Overview and Requirements: the template's text in full, a section each. */
+  function proseSection(key, label, empty) {
+    var editing = false;
+    var box = el('div.sc-prose-sec');
     function draw() {
       U.clear(box);
       if (editing) {
-        var ta = el('textarea.sc-textarea', { rows: 6, 'aria-label': label, oninput: function () { model[key] = ta.value; changed(); } });
-        ta.value = model[key];
+        var ta = el('textarea.sc-textarea', { rows: 10, 'aria-label': label, oninput: function () { model[key] = ta.value; changed(); } });
+        ta.value = model[key] || '';
         box.appendChild(ta);
         box.appendChild(el('div.sc-prose-tools', null, el('button.sc-more', { type: 'button', onclick: function () { editing = false; draw(); } }, 'Done editing')));
         window.setTimeout(function () { ta.focus(); }, 0);
@@ -285,19 +353,12 @@
       }
       var text = String(model[key] || '').trim();
       var prose = text ? U.richText(text) : el('div', null, empty);
-      prose.className = 'sc-prose' + (open ? '' : ' is-clamped');
-      if (!text) prose.style.color = 'var(--text-dim)';
-      var more = el('button.sc-more', { type: 'button', hidden: true, onclick: function () { open = !open; draw(); } }, open ? 'Show less' : 'Show all');
-      var tools = el('div.sc-prose-tools', null, more, view === 'advanced' ? el('button.sc-more', { type: 'button', onclick: function () { editing = true; draw(); } }, 'Edit text') : null);
+      prose.className = 'sc-prose' + (text ? '' : ' is-empty');
       box.appendChild(prose);
-      box.appendChild(tools);
-      window.requestAnimationFrame(function () {
-        more.hidden = !(open || prose.scrollHeight > prose.clientHeight + 2);
-        if (more.hidden && !tools.querySelector('button:not([hidden])')) tools.hidden = true;
-      });
+      if (view === 'advanced') box.appendChild(el('div.sc-prose-tools', null, el('button.sc-more', { type: 'button', onclick: function () { editing = true; draw(); } }, 'Edit text')));
     }
     draw();
-    return row(label, box);
+    return [box];
   }
 
   var BUILD = {};
@@ -329,7 +390,7 @@
       };
       drawPreview();
       rows.push(textRow('icon', 'Icon URL', { mono: true, before: preview, placeholder: 'https://…/icon.png', onInput: drawPreview }));
-      rows.push(textRow('webui', 'WebUI', { mono: true, placeholder: 'http://[IP]:[PORT:8080]/', help: '[IP] and [PORT:8080] are filled in from the network and the ports below.' }));
+      rows.push(textRow('webui', 'WebUI', { mono: true, placeholder: 'http://[IP]:[PORT:8080]/', help: '[IP] and [PORT:8080] are filled in from the Network and Ports sections.' }));
     }
     var shellId = U.uid('l');
     rows.push(row('Console shell', el('div.sc-line', null, el('div.sc-seg', { role: 'group', 'aria-labelledby': shellId },
@@ -340,8 +401,6 @@
           changed();
         } }, v);
       }))), { labelId: shellId }));
-    rows.push(proseRow('overview', 'Overview', 'No overview.'));
-    rows.push(proseRow('requires', 'Requirements', 'None listed.'));
     if (model.authoring) {
       rows.push(textRow('support', 'Support thread', { mono: true, placeholder: 'https://…' }));
       rows.push(textRow('project', 'Project page', { mono: true, placeholder: 'https://…' }));
@@ -349,6 +408,9 @@
     }
     return rows;
   };
+
+  BUILD.overview = function () { return proseSection('overview', 'Overview', 'No overview.'); };
+  BUILD.requires = function () { return proseSection('requires', 'Requirements', 'None listed.'); };
 
   function isCustom(net) { return ['bridge', 'host', 'none', 'container'].indexOf(net) < 0; }
 
@@ -588,6 +650,11 @@
     var id = U.uid('l');
     var holder = el('div.sc-chips', { role: 'group', 'aria-labelledby': id });
     var x = model.extra;
+    /* One Add button for the row's life: the list stays anchored to it while
+     * picks redraw the chips, and tapping it again closes the list. */
+    var add = el('button.sc-chip-add', { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Add capability', onclick: function () {
+      D.capabilities(add, x, function () { draw(); changed(); });
+    } }, U.icon('plus', 'sc-ico-sm'), 'Add capability');
     function draw() {
       var focus = document.activeElement && holder.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
       U.clear(holder);
@@ -601,9 +668,6 @@
           x.drop = x.drop.filter(function (n) { return n !== c; }); x.dirty = true; draw(); changed();
         } }, U.icon('x', 'sc-ico-sm'))));
       });
-      var add = el('button.sc-chip-add', { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Add capability', onclick: function () {
-        D.capabilities(add, x, function () { draw(); changed(); });
-      } }, U.icon('plus', 'sc-ico-sm'), 'Add capability');
       holder.appendChild(add);
       if (focus) { var f = holder.querySelector('[aria-label="' + focus + '"]'); if (f) f.focus(); else add.focus(); }
     }
@@ -664,6 +728,7 @@
 
   function changed() {
     if (!noteNode) return;
+    markBad();
     var n = Object.keys(errors).length;
     window.formHasUnsavedChanges = dirty();
     U.clear(noteNode);
@@ -723,6 +788,8 @@
     var bad = validate();
     if (bad.length) {
       var first = document.getElementById(bad[0]);
+      var sec = first && first.closest('.sc-card');
+      if (sec) show(sec.id.slice(3));
       if (first) { first.scrollIntoView({ block: 'center' }); first.focus(); }
       return;
     }
@@ -741,7 +808,7 @@
       if (form.checkValidity()) return;
       submitting = false;
       var badField = form.querySelector(':invalid');
-      noteNode.textContent = 'Unraid did not accept ' + (badField && badField.name ? badField.name : 'a field') + '. Check the values above.';
+      noteNode.textContent = 'Unraid did not accept ' + (badField && badField.name ? badField.name : 'a field') + '. Check its value in the sections.';
     }, 400);
   }
 

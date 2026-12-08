@@ -20,7 +20,7 @@
   <CPUset></CPUset>
   <DonateText></DonateText>
   <DonateLink></DonateLink>
-  <Requires></Requires>
+  <Requires>For hardware transcoding, add the GPU under Devices.</Requires>
   <Config Name="Config" Target="/config" Default="/mnt/user/appdata/jellyfin" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/jellyfin</Config>
   <Config Name="Films" Target="/data/movies" Default="" Mode="ro" Description="Your film library." Type="Path" Display="always" Required="false" Mask="false">/mnt/user/media/movies</Config>
   <Config Name="Web interface" Target="8096" Default="8096" Mode="tcp" Description="HTTP web interface." Type="Port" Display="always" Required="false" Mask="false">8096</Config>

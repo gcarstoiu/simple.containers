@@ -62,9 +62,24 @@ async function applyAndWait(sel = '#sc-apply') {
   return last();
 }
 
+/* A click as a person makes it: first the element is scrolled to the middle
+ * of the window, clear of the bars that stay on screen (Unraid's menu, the
+ * index, the Apply bar), which puppeteer's own scrolling does not avoid. */
+async function tap(sel) {
+  await page.$eval(sel, (n) => n.scrollIntoView({ block: 'center', inline: 'nearest' }));
+  await page.click(sel);
+}
+
+/* Open a section from the index, which works as tabs. */
+async function tab(key) {
+  await tap(`.sc-index-link[href="#sc-${key}"]`);
+  await page.waitForFunction((k) => document.getElementById('sc-' + k) && !document.getElementById('sc-' + k).hidden, {}, key);
+}
+
 /* The page's own button for a section's "Add ..." */
 async function clickAdd(section) {
-  await page.click(`#sc-${section} .sc-card-head .sc-btn`);
+  await tab(section);
+  await tap(`#sc-${section} .sc-card-head .sc-btn`);
   await page.waitForSelector('.sc-dialog');
   await settle();
 }
@@ -113,7 +128,9 @@ const TESTS = [
     ok(!(await visible('#canvas form > dl')), 'Unraid\'s form should be hidden');
     ok(await text('.sc-title') === 'home-assistant', 'title');
     const n = await page.$$eval('.sc-index-link', (l) => l.map((a) => a.textContent.trim()));
-    ok(n.join('|') === 'Container|Network|Paths1|Ports1|Variables3|Devices1|Labels1|Resources', 'index: ' + n.join('|'));
+    ok(n.join('|') === 'Container|Overview|Network|Paths1|Ports1|Variables3|Devices1|Labels1|Resources', 'index: ' + n.join('|'));
+    ok(await visible('#sc-container') && !(await visible('#sc-network')) && !(await visible('#sc-resources')), 'only Container shown');
+    ok(await page.$eval('#sc-tab-container', (n) => n.getAttribute('aria-selected')) === 'true', 'Container tab selected');
     ok(await text('.sc-chip') === 'NET_ADMIN', 'capability chip');
     ok((await text('.sc-cpu-sum')).startsWith('Pinned to 4 of 16 threads'), 'cpu summary');
     ok((await text('#sc-f-network .sc-select-name')) === 'br0', 'network');
@@ -136,8 +153,10 @@ const TESTS = [
   ['edits reach Unraid\'s save', async () => {
     await open(HA);
     // a variable value
+    await tab('variables');
     await fill('#sc-variables input.sc-input', '1000');
     // pin core 0 as well (both threads)
+    await tab('resources');
     await page.click('[aria-label="Both threads of core 0"]');
     // capabilities: drop NET_ADMIN, add SYS_NICE through the picker
     await page.click('[aria-label="Remove NET_ADMIN"]');
@@ -146,6 +165,7 @@ const TESTS = [
     await clickText('.sc-pop .sc-opt-name', 'SYS_NICE');
     await page.keyboard.press('Escape');
     // network: bridge
+    await tab('network');
     await page.click('#sc-f-network');
     await page.waitForSelector('.sc-pop');
     await clickText('.sc-pop .sc-opt-name', 'Bridge');
@@ -205,6 +225,7 @@ const TESTS = [
 
   ['picks a device from the list', async () => {
     await open(HA);
+    await tab('devices');
     await page.click('[aria-label="Choose a device for Zigbee stick"]');
     await page.waitForSelector('.sc-pop .sc-opt');
     const groups = await page.$$eval('.sc-pop .sc-pop-group', (g) => g.map((n) => n.textContent));
@@ -240,12 +261,14 @@ const TESTS = [
 
   ['edits and removes an entry from its dialog', async () => {
     await open(HA);
+    await tab('ports');
     await page.click('[aria-label="Edit Web interface"]');
     await page.waitForSelector('.sc-dialog');
     ok(await text('.sc-dialog-title') === 'Edit port', 'edit title');
     await typeIn('Port', '8124');
     await clickText('.sc-dialog-foot .sc-btn', 'Save');
     ok(await page.$eval('#sc-ports input.sc-input', (n) => n.value) === '8124', 'value on the page');
+    await tab('labels');
     await page.click('[aria-label="Edit Folder"]');
     await page.waitForSelector('.sc-dialog');
     await clickText('.sc-dialog-foot .sc-btn', 'Remove');
@@ -278,6 +301,22 @@ const TESTS = [
     ok((await last()) === null, 'nothing applied');
   }],
 
+  ['a problem in another section is marked, and Apply opens it', async () => {
+    await open(HA);
+    await tab('network');
+    await fill('#sc-f-myIP', 'abc');
+    await tab('ports');
+    ok(await page.$eval('#sc-tab-network', (n) => n.classList.contains('has-bad')), 'Network tab marked');
+    ok(/needs fixing/.test(await text('#sc-tab-network') || ''), 'mark has words for screen readers');
+    await page.click('#sc-apply');
+    await settle();
+    ok(await visible('#sc-network') && await visible('#sc-err-myIP'), 'Apply opened Network at the problem');
+    ok(await page.evaluate(() => document.activeElement.id) === 'sc-f-myIP', 'focus on the field');
+    await page.$eval('#sc-f-myIP', (n) => { n.value = '10.0.0.40'; n.dispatchEvent(new Event('input')); n.blur(); });
+    ok(!(await page.$eval('#sc-tab-network', (n) => n.classList.contains('has-bad'))), 'mark gone when fixed');
+    ok((await last()) === null, 'nothing applied');
+  }],
+
   ['asks before leaving with changes', async () => {
     await open(HA);
     await fill('#sc-f-repository', 'lscr.io/linuxserver/homeassistant:2026.12');
@@ -300,6 +339,7 @@ const TESTS = [
 
   ['uses another container\'s network', async () => {
     await open(MQ);
+    await tab('network');
     await page.click('#sc-f-network');
     await page.waitForSelector('.sc-pop');
     await clickText('.sc-pop .sc-opt-name', 'Container');
@@ -328,8 +368,14 @@ const TESTS = [
     ok(tag(r.xml, 'Name') === 'adguard-home' && cfgs(r.xml).length === 4, 'saved');
   }],
 
-  ['keyboard: lists open, move and close with the keys', async () => {
+  ['keyboard: tabs and lists open, move and close with the keys', async () => {
     await open(HA);
+    // the index is a tab list: arrows move between sections
+    await page.focus('#sc-tab-container');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    ok(await page.evaluate(() => document.activeElement.id) === 'sc-tab-network', 'focus on the Network tab');
+    ok(await visible('#sc-network') && !(await visible('#sc-container')), 'Network shown');
     await page.focus('#sc-f-network');
     await page.keyboard.press('Enter');
     await page.waitForSelector('.sc-pop');
@@ -369,6 +415,7 @@ const TESTS = [
 
   ['memory limit and more networks, where Unraid has them', async () => {
     await open(HA);
+    await tab('resources');
     const has = await page.evaluate(() => !!document.querySelector('#canvas form [name="contMemory"]'));
     ok(!!(await page.$('#sc-f-memory')) === has, 'memory row only with Unraid\'s field');
     if (!has) return;
@@ -377,6 +424,7 @@ const TESTS = [
     await settle();
     ok(/512m/.test(await text('#sc-err-memory') || ''), 'bad memory value refused');
     await fill('#sc-f-memory', '2g');
+    await tab('network');
     await page.click('[aria-label="Add network"]').catch(() => clickText('#sc-network .sc-chip-add', 'Add network'));
     await page.waitForSelector('.sc-pop');
     await page.evaluate(() => [...document.querySelectorAll('.sc-pop .sc-opt')].find((o) => o.querySelector('.sc-opt-name').firstChild.textContent === 'proxynet').click());
@@ -389,11 +437,10 @@ const TESTS = [
     await open(HA);
     ok(await page.evaluate(() => typeof isValidURL === 'function'), 'Unraid\'s link handler not loaded');
     const warned = () => visible('.sweet-alert');
-    const y = await page.evaluate(() => window.scrollY);
     await page.click('.sc-index-link[href="#sc-paths"]');
-    await settle(900);
+    await settle(500);
     ok(!(await warned()), 'a section link raised Unraid\'s external-link warning');
-    ok(await page.evaluate(() => window.scrollY) > y, 'section link did not scroll');
+    ok(await visible('#sc-paths') && !(await visible('#sc-container')), 'section link did not open Paths');
     await page.click('.sc-linkchip');
     await settle(400);
     ok(await warned(), 'an outside link lost Unraid\'s warning');
@@ -401,8 +448,87 @@ const TESTS = [
     await settle(300);
   }],
 
+  ['Overview and Requirements are sections of their own', async () => {
+    await open(JF);
+    const n = await page.$$eval('.sc-index-link', (l) => l.map((a) => a.textContent.trim()));
+    ok(n.slice(0, 3).join('|') === 'Container|Overview|Requirements', 'index: ' + n.join('|'));
+    ok(/free software media system/.test(await text('#sc-overview .sc-prose') || ''), 'overview text');
+    ok(/hardware transcoding/.test(await text('#sc-requires .sc-prose') || ''), 'requirements text');
+    ok(!(await page.$('#sc-container .sc-prose')), 'no text left in Container');
+    await tab('requires');
+    await clickText('#sc-requires .sc-more', 'Edit text');
+    await fill('#sc-requires textarea', 'Needs a GPU.');
+    const r = await applyAndWait();
+    ok(tag(r.xml, 'Requires') === 'Needs a GPU.', 'requirements saved: ' + tag(r.xml, 'Requires'));
+    await open(HA);
+    ok(!(await page.$('#sc-requires')) && !(await page.$('.sc-index-link[href="#sc-requires"]')), 'no Requirements section without text');
+  }],
+
+  ['tapping a list\'s own button closes it', async () => {
+    await open(HA);
+    const closedBy = async (sel, what, pick) => {
+      await tap(sel);
+      await page.waitForSelector('.sc-pop');
+      if (pick) { await clickText('.sc-pop .sc-opt-name', pick); await settle(); }
+      await page.click(sel);
+      await settle();
+      ok(await count('.sc-pop') === 0, what + ' list still open');
+      ok(await page.$eval(sel, (b) => b.getAttribute('aria-expanded')) === 'false', what + ' button still says open');
+    };
+    await tab('network');
+    await closedBy('#sc-f-network', 'network');
+    await tab('paths');
+    await closedBy('#sc-paths .sc-iconbtn.is-boxed', 'folder');
+    await tab('resources');
+    await closedBy('#sc-resources [aria-label="Add capability"]', 'capabilities', 'SYS_NICE');
+    ok((await page.$$eval('#sc-resources .sc-chip', (c) => c.map((x) => x.textContent))).some((t) => /SYS_NICE/.test(t)), 'pick kept');
+  }],
+
+  ['index and Apply bar stay in view, below Unraid\'s menu', async () => {
+    await page.setViewport({ width: 1280, height: 600, deviceScaleFactor: 1 });
+    await open(HA);
+    await tab('resources');
+    const menu = await page.$eval('#menu', (n) => n.getBoundingClientRect().height);
+    ok(menu > 0, 'harness menu has no height');
+    // part way: past the index's place, short of the page end (where the
+    // Apply bar is back in its own place)
+    const max = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    ok(max > 300, 'page too short to scroll: ' + max);
+    await page.evaluate((y) => window.scrollTo(0, y), max - 120);
+    await settle(300);
+    const top = await page.$eval('.sc-index', (n) => n.getBoundingClientRect().top);
+    ok(Math.abs(top - (menu + 12)) <= 2, `index at ${top}, menu ${menu} high`);
+    const foot = await page.$eval('.sc-foot', (n) => [n.getBoundingClientRect().bottom, window.innerHeight]);
+    ok(Math.abs(foot[0] - foot[1]) <= 2, 'Apply bar at ' + foot.join(' of '));
+
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+    try {
+      await open(HA);
+      await tab('resources');
+      await page.evaluate(() => window.scrollTo(0, 600));
+      await settle(400);
+      const t = await page.$eval('.sc-index', (n) => n.getBoundingClientRect().top);
+      ok(t >= -1 && t <= 2, 'phone index at ' + t);
+      // as a thumb does it: slide the index row to the link, then tap it
+      await page.$eval('.sc-index-link[href="#sc-labels"]', (a) => { a.parentNode.scrollLeft = a.offsetLeft - a.parentNode.offsetLeft - 20; });
+      await page.click('.sc-index-link[href="#sc-labels"]');
+      await settle(400);
+      const lay = await page.evaluate(() => {
+        const nav = document.querySelector('.sc-index'), a = nav.querySelector('.is-on');
+        const n = nav.getBoundingClientRect(), r = a.getBoundingClientRect(), c = document.getElementById('sc-labels').getBoundingClientRect();
+        return { on: a.getAttribute('href'), seen: r.left >= n.left - 1 && r.right <= n.right + 1, card: c.top, shown: c.height > 0, below: n.bottom };
+      });
+      ok(lay.on === '#sc-labels' && lay.seen && lay.shown, 'current link in view: ' + JSON.stringify(lay));
+      ok(lay.card >= lay.below - 1 && lay.card < 844 / 2, 'section starts under the index: ' + JSON.stringify(lay));
+      await shot('12-phone-sticky', false);
+    } finally {
+      await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
+    }
+  }],
+
   ['Tailscale: Unraid\'s own rows, saved by Unraid', async () => {
     await open(HA);
+    await tab('network');
     await page.evaluate(() => [...document.querySelectorAll('#sc-network .sc-row')].find((r) => /Tailscale/.test(r.textContent)).querySelector('.sc-switch').click());
     await settle();
     ok(await visible('#sc-root input[name="TShostname"]'), 'hostname field shown');

@@ -5,17 +5,27 @@ What the page does and the rules it keeps. The look is Simple Folders'
 
 ## Layout
 
-Header card, then a section index on the left and the sections on the right,
-then a footer that stays in view.
+Header card, then a section index on the left and the chosen section on the
+right, then a footer that stays in view.
 
 - **Header**: the container's icon (Unraid's cached icon, else a letter tile),
   "Docker › Update container" or "Add container", the name, the image;
   Project page, Support and Read me when the template has them (http(s) only);
   Basic | Advanced; *Unraid's page*.
-- **Index**: the eight sections with a count of entries; follows the scroll.
-  On a phone (≤ 760 px) it is a row of buttons that stays at the top.
-- **Sections**: Container, Network, Paths, Ports, Variables, Devices, Labels,
-  Resources and security.
+- **Index**: works as tabs; the page shows one section at a time and opens
+  on Container. Each section has a count of entries, and a red dot when a
+  field in it needs fixing; Apply with a problem opens its section. Arrow
+  keys, Home and End move between sections. It stays in view below Unraid's
+  menu bar (which sticks to the top on wide screens); on a phone (≤ 760 px)
+  it is a row at the top that slides to keep the current section in view.
+- **Sections**: Container, Overview, Requirements (only when the template has
+  some, or in authoring mode), Network, Paths, Ports, Variables, Devices,
+  Labels, Resources and security.
+- **Sticking**: Unraid's `.content` scrolls sideways (overflow-x: auto), so
+  nothing inside it can stick; on this page its scrolling wrappers clip
+  instead. Scroll padding keeps what the browser scrolls to clear of the
+  menu, the index and the footer.
+- **Lists**: tapping the button that opened a list closes it again.
 - **Footer**: what Apply does, or that there are changes not applied yet, or
   how many fields need fixing; Done, Apply, and Save template in Unraid's
   template authoring mode.
