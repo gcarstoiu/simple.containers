@@ -15,11 +15,16 @@ $plugin  = "$app/src/usr/local/emhttp/plugins/simple.containers";
 $state   = getenv('HARNESS_STATE') ?: "$app/harness/state";
 $uri     = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
+/* The sample templates are kept as .fixture, not .xml, so that template
+ * scanners (Community Applications) do not take them for apps. */
 function sc_reset_state() {
   global $app, $state;
-  @mkdir("$state/templates-user", 0777, true);
-  foreach (glob("$state/templates-user/*.xml") ?: [] as $f) unlink($f);
-  foreach (glob("$app/harness/fixtures/templates-user/*.xml") as $f) copy($f, "$state/templates-user/".basename($f));
+  foreach (['templates-user', 'templates-usb' => 'templates'] as $to => $from) {
+    if (is_int($to)) $to = $from;
+    @mkdir("$state/$to", 0777, true);
+    foreach (glob("$state/$to/*.xml") ?: [] as $f) unlink($f);
+    foreach (glob("$app/harness/fixtures/$from/*.fixture") as $f) copy($f, "$state/$to/".basename($f, '.fixture').'.xml');
+  }
   @unlink("$state/last-apply.json");
 }
 
@@ -31,7 +36,7 @@ function sc_static($file) {
   readfile($file);
 }
 
-if (!is_dir("$state/templates-user")) sc_reset_state();
+if (!is_dir("$state/templates-user") || !is_dir("$state/templates-usb")) sc_reset_state();
 
 if ($uri === '/_reset') { sc_reset_state(); header('Content-Type: text/plain'); echo "ok\n"; return true; }
 if ($uri === '/_last') {
@@ -71,7 +76,7 @@ if ($uri === '/') {
   echo "<!doctype html><title>simple.containers harness</title><h1>Unraid $tag</h1><ul>";
   foreach (glob("$t/*.xml") as $f) echo "<li><a href='/Docker/UpdateContainer?xmlTemplate=edit:".urlencode($f)."'>Update ".htmlspecialchars(basename($f))."</a></li>";
   echo "<li><a href='/Docker/AddContainer'>Add container (no template)</a></li>";
-  foreach (glob("$app/harness/fixtures/templates/*.xml") as $f) echo "<li><a href='/Docker/AddContainer?xmlTemplate=default:".urlencode($f)."'>Add from ".htmlspecialchars(basename($f))."</a></li>";
+  foreach (glob("$state/templates-usb/*.xml") as $f) echo "<li><a href='/Docker/AddContainer?xmlTemplate=default:".urlencode($f)."'>Add from ".htmlspecialchars(basename($f))."</a></li>";
   echo "</ul>";
   return true;
 }
