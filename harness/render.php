@@ -117,5 +117,19 @@ eval('?>'.parse_file("$docroot/plugins/dynamix.docker.manager/include/CreateDock
 ?>
 </div>
 </div>
+<script>
+<?php
+/* Unraid's own link handler from BodyInlineJS.php (the external-link warning),
+ * cut out as it is, so links on the page meet the same rules as on a server. */
+$bodyJS = @file_get_contents("$docroot/webGui/include/DefaultPageLayout/BodyInlineJS.php") ?: '';
+if (preg_match("/function isValidURL\(url\).*?\n\\$\('body'\)\.on\('click','a,\.ca_href'.*?\n\}\);\n/s", $bodyJS, $m)) {
+  $guiPages = array_map(function ($f) { return basename($f, '.page'); }, glob("$docroot/plugins/*/*.page") ?: []);
+  echo 'var gui_pages_available = '.json_encode($guiPages).";\n";
+  eval('?>'.$m[0]);
+} else {
+  echo "console.error('harness: Unraid\\'s link handler not found in BodyInlineJS.php');\n";
+}
+?>
+</script>
 </body>
 </html>

@@ -167,7 +167,9 @@
   function index() {
     var nav = el('nav.sc-index', { 'aria-label': 'Sections' });
     SECTIONS.forEach(function (s) {
-      links[s.key] = el('a.sc-index-link', { href: '#sc-' + s.key, onclick: function (e) {
+      // localURL: Unraid's click handler warns about any link not starting with
+      // "/" as a third-party site unless it carries this class.
+      links[s.key] = el('a.sc-index-link.localURL', { href: '#sc-' + s.key, onclick: function (e) {
         e.preventDefault();
         cards[s.key].scrollIntoView({ behavior: 'smooth', block: 'start' });
         setActive(s.key);

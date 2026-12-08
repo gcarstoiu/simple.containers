@@ -385,6 +385,22 @@ const TESTS = [
     ok(tag(r.xml, 'ExtraNetworks') === 'proxynet', 'extra networks ' + tag(r.xml, 'ExtraNetworks'));
   }],
 
+  ['section links stay on the page; outside links keep Unraid\'s warning', async () => {
+    await open(HA);
+    ok(await page.evaluate(() => typeof isValidURL === 'function'), 'Unraid\'s link handler not loaded');
+    const warned = () => visible('.sweet-alert');
+    const y = await page.evaluate(() => window.scrollY);
+    await page.click('.sc-index-link[href="#sc-paths"]');
+    await settle(900);
+    ok(!(await warned()), 'a section link raised Unraid\'s external-link warning');
+    ok(await page.evaluate(() => window.scrollY) > y, 'section link did not scroll');
+    await page.click('.sc-linkchip');
+    await settle(400);
+    ok(await warned(), 'an outside link lost Unraid\'s warning');
+    await page.click('.sweet-alert button.cancel');
+    await settle(300);
+  }],
+
   ['Tailscale: Unraid\'s own rows, saved by Unraid', async () => {
     await open(HA);
     await page.evaluate(() => [...document.querySelectorAll('#sc-network .sc-row')].find((r) => /Tailscale/.test(r.textContent)).querySelector('.sc-switch').click());
